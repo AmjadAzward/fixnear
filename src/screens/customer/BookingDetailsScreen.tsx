@@ -1,4 +1,4 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,7 +13,7 @@ export default function BookingDetailsScreen({ navigation, route }: any) {
   const [step, setStep] = useState(0);
   const [problem, setProblem] = useState("");
   const provider: Provider = route.params.provider;
-  const { area, setBookings } = useDemo();
+  const { area, run, busy } = useSession();
   const [address, setAddress] = useState(area);
   const [service, setService] = useState(provider.services[0]);
   const [day, setDay] = useState(0);
@@ -23,24 +23,25 @@ export default function BookingDetailsScreen({ navigation, route }: any) {
       Array.from({ length: 5 }, (_, i) => {
         const date = new Date();
         date.setDate(date.getDate() + i + 1);
-        return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        return date.toLocaleDateString("en-GB", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
       }),
     [],
   );
-  function confirm() {
-    const id = "FX-" + Date.now();
-    const booking = {
-      id,
-      provider,
+  async function confirm() {
+    const result = await run("book", {
+      provider: provider.id,
       service: service.name,
       price: service.price,
       problem,
       address,
       date: days[day] + ", " + time,
-      status: "Requested",
-    };
-    setBookings((prev) => [booking, ...prev]);
-    navigation.replace("BookingConfirmation", { id });
+    });
+    if (result) navigation.replace("BookingConfirmation", { id: result.user.bookings[0].id });
   }
   return (
     <SafeAreaView style={s.safe}>
@@ -83,7 +84,7 @@ export default function BookingDetailsScreen({ navigation, route }: any) {
             onChangeText={setProblem}
           />
         )}
-        {step === 2 && <Input label="Demo service address" value={address} onChangeText={setAddress} />}
+        {step === 2 && <Input label="Service address" value={address} onChangeText={setAddress} />}
         {step === 3 &&
           days.map((d, i) => (
             <Button
@@ -114,7 +115,7 @@ export default function BookingDetailsScreen({ navigation, route }: any) {
                 days[day] + " · " + time,
                 problem,
                 "LKR " + service.price.toLocaleString(),
-                "Demo only. No payment or request will be sent.",
+                "Your name, address and notes will be shared with the provider. Pay separately.",
               ]
                 .filter(Boolean)
                 .join("\n")}
@@ -125,6 +126,7 @@ export default function BookingDetailsScreen({ navigation, route }: any) {
       <View style={s.sticky}>
         <Button
           title={step === steps.length - 1 ? "Confirm booking" : "Continue"}
+          loading={busy}
           disabled={step === 2 && !address.trim()}
           onPress={() => (step === steps.length - 1 ? confirm() : setStep(step + 1))}
         />

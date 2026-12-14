@@ -1,17 +1,18 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, ScreenHeader } from "../../components/ui";
-import { providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function ProviderRequestsScreen({ navigation }: any) {
-  const { jobs, updateJob } = useDemo();
+  const { jobs, updateJob, providerRequests, run } = useSession();
   return (
     <SafeAreaView style={s.safe}>
       <ScreenHeader title="Incoming requests" subtitle="Review and respond to customer requests" />
       <ScrollView contentContainerStyle={{ padding: 20 }}>
+        <Button title="Refresh requests" variant="ghost" onPress={() => run("read")} />
+        {!providerRequests.length && <Text>No requests yet.</Text>}
         {providerRequests.map((r) => (
           <Card key={r.id} style={{ marginBottom: 12 }}>
             <Text style={[typography.h3, { color: colors.text }]}>{r.service}</Text>

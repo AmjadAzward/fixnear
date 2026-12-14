@@ -1,4 +1,4 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,8 +6,8 @@ import { Button, Card, ScreenHeader, SectionTitle } from "../../components/ui";
 import { colors, typography } from "../../theme";
 
 export default function ProviderDashboardScreen({ navigation }: any) {
-  const [available, setAvailable] = useState(true);
-  const { profile, pending, jobs } = useDemo();
+  const { profile, pending, jobs, user, run, earnings } = useSession();
+  const available = user?.available;
   const statuses = Object.values(jobs);
   const count = (status: string) => String(statuses.filter((s) => s === status).length);
   return (
@@ -27,7 +27,7 @@ export default function ProviderDashboardScreen({ navigation }: any) {
           <Pressable
             accessibilityRole="switch"
             accessibilityState={{ checked: available }}
-            onPress={() => setAvailable(!available)}
+            onPress={() => run("availability", { available: !available })}
             style={[s.toggle, { backgroundColor: available ? colors.teal : colors.border }]}
           >
             <View style={[s.knob, available && { alignSelf: "flex-end" }]} />
@@ -48,9 +48,9 @@ export default function ProviderDashboardScreen({ navigation }: any) {
         </View>
         <SectionTitle title="Earnings" />
         <Card>
-          <Text style={[typography.h2, { color: colors.navy }]}>LKR 48,250</Text>
+          <Text style={[typography.h2, { color: colors.navy }]}>LKR {earnings.toLocaleString()}</Text>
           <Text style={[typography.small, { color: colors.textSecondary, marginTop: 4 }]}>
-            Sample monthly earnings
+            Value of completed jobs
           </Text>
           <Button
             title="View earnings"

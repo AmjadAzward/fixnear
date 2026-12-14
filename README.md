@@ -13,19 +13,17 @@
 
 ## Try both sides of a booking
 
-FixNear is a home services prototype for Sri Lanka. Customers can compare nearby professionals and walk through a booking. Providers can review requests, check upcoming jobs and see monthly earnings in LKR.
+Create an account with a username or Sri Lankan mobile number and a password of at least 10 characters. Use **Sign in** on your next visit. The phone number is a login identifier. SMS verification, Google sign-in and password recovery are unavailable.
 
-Select **Skip** on the welcome screen, then choose a path.
+| Role | Getting started |
+| --- | --- |
+| Customer | Choose an available professional, review the price and request a time. Follow the request in **Bookings** and chat in **Messages**. |
+| Provider | Open **Profile → Become a service provider**, enter a service and price, then select **Publish profile**. Review requests, update jobs and check completed job values. |
 
-| Role | How to start | What to explore |
-| --- | --- | --- |
-| Customer | Select **Continue with Google**, then **Confirm selected location**. | Browse services in Colombo, open a provider profile and follow the booking steps. |
-| Provider | Select **I’m a service professional**, then **Submit for review**. | Toggle availability, review requests and check the earnings dashboard. |
-
-Use **Profile → Log out** to reset the demo and switch roles.
+Switch roles from **Profile**. To test both sides, open a second account in a private browser window. Your own listing is hidden from your customer view. Only available providers appear in search. No listings are preloaded.
 
 > [!NOTE]
-> The demo uses sample data. Sign-in, location selection and registration are simulated. No account is required. Bookings and messages stay in the demo, and changes reset on logout or reload.
+> The service saves accounts, bookings and messages across sessions. Profiles are self-reported. Customers share their service address and notes with the selected provider. Arrange payment separately.
 
 ## Run locally
 
@@ -38,18 +36,18 @@ npm ci
 npm run web
 ```
 
-Open the local URL printed by Expo. For Android or iOS, run `npm start` and follow the device prompts.
+Open the loopback address printed by the server. This runs the exported web app and API together. Local records live in the ignored file `.fixnear.json`. Use test details locally. Run `npm run web` again after source changes.
 
 ## Project structure
 
 | Path | Contents |
 | --- | --- |
-| `App.tsx` and `src/navigation/` | App entry, shared navigation stack and role-specific tabs |
-| `src/screens/customer/` | Onboarding, search, provider profiles and booking screens |
-| `src/screens/provider/` | Registration, dashboard, requests, jobs and earnings |
-| `src/components/` and `src/theme/` | Shared controls, colors, spacing and typography |
-| `src/data/mockData.ts` | Sample categories, professionals, bookings and requests |
+| `api/account.mjs` | Account authentication, sessions, bookings and messages |
+| `src/data/session.tsx` | Shared account state and API requests |
+| `src/navigation/` | Customer and provider navigation |
+| `src/screens/` | Booking, provider, chat and profile screens |
+| `src/components/` and `src/theme/` | Shared interface controls and styles |
 
 ## Deploy
 
-Run `npm run typecheck` to check the TypeScript source and `npm run build` to export the web app. Import the repository into Vercel. The included `vercel.json` sets the build command and publishes the generated `dist/` directory.
+Run `npm run typecheck` and `npm run build`. Import the repository into Vercel and connect a private Vercel Blob store to the production environment. The API reads `BLOB_READ_WRITE_TOKEN` on the server. Keep this token out of the client bundle. The current low-volume implementation uses a single private JSON object with conditional writes. Move to transactional storage before scaling.

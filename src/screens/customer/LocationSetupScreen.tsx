@@ -1,4 +1,4 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,10 +6,10 @@ import { Button, Card, Input, ScreenHeader } from "../../components/ui";
 import { colors, typography } from "../../theme";
 
 export default function LocationSetupScreen({ navigation, route }: any) {
-  const { area, setArea } = useDemo();
+  const { area, run } = useSession();
   const [query, setQuery] = useState(area);
-  function confirm() {
-    setArea(query.trim() || area);
+  async function confirm() {
+    if (!(await run("area", { area: query }))) return;
     if (route.params?.editing) navigation.goBack();
     else navigation.replace("CustomerTabs");
   }
@@ -17,7 +17,7 @@ export default function LocationSetupScreen({ navigation, route }: any) {
     <SafeAreaView style={s.safe}>
       <ScreenHeader
         title="Find professionals near you"
-        subtitle="Choose a default area for demo bookings. Distances are examples."
+        subtitle="Choose a default area. This area is public if you list services."
         onBack={() => navigation.goBack()}
       />
       <ScrollView contentContainerStyle={s.content}>
@@ -43,15 +43,6 @@ export default function LocationSetupScreen({ navigation, route }: any) {
           onPress={confirm}
           style={{ marginTop: 12 }}
         />
-        <Card style={{ marginTop: 24 }}>
-          <Text style={[typography.h3, { color: colors.text }]}>Saved addresses</Text>
-          <Text style={[typography.small, { color: colors.textSecondary, marginTop: 6 }]}>
-            Home · 24 Galle Road, Colombo 03
-          </Text>
-          <Text style={[typography.small, { color: colors.textSecondary, marginTop: 4 }]}>
-            Work · World Trade Center, Colombo 01
-          </Text>
-        </Card>
       </ScrollView>
     </SafeAreaView>
   );

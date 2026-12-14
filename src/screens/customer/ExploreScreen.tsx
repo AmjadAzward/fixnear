@@ -1,14 +1,15 @@
+import { useSession } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, Input, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function ExploreScreen({ navigation, route }: any) {
+  const { providers, run } = useSession();
   const query = route.params?.query ?? "";
   const matches = providers.filter((p) =>
-    [p.name, p.title, p.specialty, ...p.services.map((s) => s.name)]
+    [p.name, p.area, p.title, p.specialty, ...p.services.map((s) => s.name)]
       .join(" ")
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
@@ -23,20 +24,24 @@ export default function ExploreScreen({ navigation, route }: any) {
           value={query}
           onChangeText={(query: string) => navigation.setParams({ query })}
         />
-        {!matches.length && (
-          <Button
-            title="No matches · Show all professionals"
-            onPress={() => navigation.setParams({ query: "" })}
-          />
+        {!providers.length ? (
+          <Button title="No listings yet · Refresh" onPress={() => run("read")} />
+        ) : (
+          !matches.length && (
+            <Button
+              title="No matches · Show all professionals"
+              onPress={() => navigation.setParams({ query: "" })}
+            />
+          )
         )}
         {matches.map((item) => (
           <Card key={item.id} style={{ marginBottom: 12 }}>
             <Text style={[typography.h3, { color: colors.text }]}>{item.name}</Text>
             <Text style={[typography.small, { color: colors.textSecondary, marginTop: 4 }]}>
-              {item.title} · {item.distanceKm} km away
+              {item.title} · {item.area}
             </Text>
             <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
-              <Badge label={"★ " + item.rating} tone="warning" />
+              <Badge label={"LKR " + item.startingPrice} tone="warning" />
               <Badge
                 label={item.availableToday ? "Available today" : "Unavailable today"}
                 tone={item.availableToday ? "success" : "error"}

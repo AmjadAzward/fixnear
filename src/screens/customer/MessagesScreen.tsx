@@ -1,35 +1,44 @@
-import { useDemo } from "../../data/session";
-import React from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useState } from "react";
+import { Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Badge, Button, Card, Input, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
+import { Button, Card, Input, ScreenHeader } from "../../components/ui";
+import { useSession } from "../../data/session";
 import { colors, typography } from "../../theme";
-
-export default function MessagesScreen({ navigation, route }: any) {
-  const { messages, setMessages } = useDemo();
-  const [draft, setDraft] = React.useState("");
-  const id = route.params?.id;
-  const person = providers.find((p) => p.id === id);
-  function send() {
-    setMessages((prev) => ({ ...prev, [id]: [...(prev[id] || []), draft.trim()] }));
-    setDraft("");
+export default function MessagesScreen({ route, navigation }: any) {
+  const { user, run, busy } = useSession();
+  const [draft, setDraft] = useState("");
+  const threads = user!.bookings.filter((b) =>
+    user!.role === "provider" ? b.provider.id === user!.id : b.owner === user!.id,
+  );
+  const thread = threads.find((b) => b.id === route.params?.id);
+  const partner = (b: (typeof threads)[number]) => (b.owner === user!.id ? b.provider.name : b.customer);
+  async function send() {
+    if (await run("message", { id: thread?.id, text: draft })) setDraft("");
   }
   return (
-    <SafeAreaView style={s.safe}>
-      <ScreenHeader title="Messages" subtitle="Chat with your service professionals" />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
-        {person ? (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader title="Messages" subtitle="Conversations by booking" />
+      <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
+        <Button title="Refresh messages" variant="ghost" onPress={() => run("read")} />
+        {!threads.length && <Text>Conversations appear when a booking is requested.</Text>}
+        {thread ? (
           <Card>
-            <Text style={typography.h3}>{person.name}</Text>
-            <Text style={typography.small}>Demo chat. Messages stay on this device until reload.</Text>
-            {(messages[id] || []).map((m, i) => (
-              <Text key={i} style={typography.body}>
-                {m}
+            <Text style={typography.h3}>
+              {partner(thread)} · {thread.service}
+            </Text>
+            {thread.messages.map((m, i) => (
+              <Text key={i} style={{ ...typography.body, marginVertical: 6 }}>
+                {m.sender === user!.id ? "You" : partner(thread)} · {m.text}
               </Text>
             ))}
-            <Input label="Message" value={draft} onChangeText={setDraft} />
-            <Button title="Send" disabled={!draft.trim()} onPress={send} />
+            <Input
+              label="Message"
+              placeholder="Write a message"
+              value={draft}
+              onChangeText={setDraft}
+              maxLength={1000}
+            />
+            <Button title="Send" disabled={!draft.trim()} loading={busy} onPress={send} />
             <Button
               title="All conversations"
               variant="ghost"
@@ -40,13 +49,13 @@ export default function MessagesScreen({ navigation, route }: any) {
             />
           </Card>
         ) : (
-          providers.map((p) => (
+          threads.map((b) => (
             <Button
-              key={p.id}
-              title={p.name}
+              key={b.id}
+              title={partner(b) + " · " + b.service + " · " + b.date}
               variant="secondary"
-              onPress={() => navigation.setParams({ id: p.id })}
-              style={{ marginBottom: 12 }}
+              style={{ marginBottom: 10 }}
+              onPress={() => navigation.setParams({ id: b.id })}
             />
           ))
         )}
@@ -54,5 +63,3 @@ export default function MessagesScreen({ navigation, route }: any) {
     </SafeAreaView>
   );
 }
-
-const s = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background } });

@@ -1,8 +1,8 @@
+import { useSession } from "../data/session";
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import CustomerTabs from "./CustomerTabs";
 import ProviderTabs from "./ProviderTabs";
-import OnboardingScreen from "../screens/customer/OnboardingScreen";
 import AuthScreen from "../screens/customer/AuthScreen";
 import LocationSetupScreen from "../screens/customer/LocationSetupScreen";
 import ProviderProfileScreen from "../screens/customer/ProviderProfileScreen";
@@ -14,10 +14,19 @@ import ProviderRegistrationScreen from "../screens/provider/ProviderRegistration
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
+  const { user } = useSession();
+  if (!user)
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }} key="guest">
+        <Stack.Screen name="Auth" component={AuthScreen} />
+      </Stack.Navigator>
+    );
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-      <Stack.Screen name="Auth" component={AuthScreen} />
+    <Stack.Navigator
+      key={user.id + user.role}
+      initialRouteName={user.role === "provider" ? "ProviderTabs" : "CustomerTabs"}
+      screenOptions={{ headerShown: false }}
+    >
       <Stack.Screen name="LocationSetup" component={LocationSetupScreen} />
       <Stack.Screen name="CustomerTabs" component={CustomerTabs} />
       <Stack.Screen name="ProviderProfile" component={ProviderProfileScreen} />

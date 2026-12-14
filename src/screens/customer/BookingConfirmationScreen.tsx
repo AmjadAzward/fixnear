@@ -2,13 +2,12 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function BookingConfirmationScreen({ navigation, route }: any) {
   return (
     <SafeAreaView style={s.safe}>
-      <ScreenHeader title="Booking confirmed" subtitle="Demo request saved for this session" />
+      <ScreenHeader title="Booking requested" subtitle="Request sent to the service provider" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
         <Card>
           <Text style={[typography.h3, { color: colors.text }]}>Booking reference</Text>

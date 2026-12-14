@@ -1,86 +1,86 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Input, ScreenHeader } from "../../components/ui";
+import { useSession } from "../../data/session";
 import { colors, typography } from "../../theme";
-
 export default function AuthScreen({ navigation }: any) {
-  const [phone, setPhone] = useState("");
-  const [error, setError] = useState("");
-  const submit = () => {
-    if (!/^0?7[0-9]{8}$/.test(phone.replace(/ /g, ""))) {
-      setError("Enter a valid Sri Lankan mobile number.");
-      return;
-    }
-    navigation.navigate("LocationSetup");
-  };
+  const { run, busy, setError } = useSession();
+  const [signup, setSignup] = useState(false);
+  const [name, setName] = useState("");
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  function submit() {
+    run(signup ? "signup" : "login", { name, login, password });
+  }
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader
-        title="Welcome to FixNear"
-        subtitle="Demo only. Use sample details or continue with Google to preview."
-        onBack={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace("Onboarding"))}
+        title={signup ? "Create your account" : "Sign in to FixNear"}
+        subtitle="One account for customers and service professionals"
       />
-      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-        <View style={s.phoneRow}>
-          <View style={s.country}>
-            <Text style={typography.body}>🇱🇰 +94</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Input
-              label="Mobile number"
-              placeholder="77 123 4567"
-              keyboardType="phone-pad"
-              value={phone}
-              onChangeText={(v: string) => {
-                setPhone(v);
-                setError("");
-              }}
-              error={error}
-            />
-          </View>
-        </View>
-        <Button title="Continue" icon="arrow-forward" onPress={submit} />
-        <View style={s.divider}>
-          <View style={s.line} />
-          <Text style={[typography.label, { color: colors.textSecondary }]}>or continue with</Text>
-          <View style={s.line} />
-        </View>
-        <Button
-          title="Continue with Google"
-          variant="secondary"
-          icon="logo-google"
-          onPress={() => navigation.navigate("LocationSetup")}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 22, width: "100%", maxWidth: 520, alignSelf: "center" }}
+      >
+        {signup && (
+          <Input
+            label="Full name"
+            placeholder="Your name"
+            value={name}
+            onChangeText={setName}
+            maxLength={60}
+          />
+        )}
+        <Input
+          label="Username or Sri Lankan mobile number"
+          placeholder="Username or 077 123 4567"
+          value={login}
+          onChangeText={setLogin}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect={false}
         />
-        <Text style={[typography.small, { color: colors.textSecondary, textAlign: "center", marginTop: 24 }]}>
-          By continuing, you agree to FixNear’s Terms and Privacy Policy.
+        <Input
+          label="Password"
+          placeholder="At least 10 characters"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!visible}
+          autoComplete={signup ? "new-password" : "current-password"}
+          maxLength={128}
+          onSubmitEditing={submit}
+        />
+        <Text
+          onPress={() => setVisible(!visible)}
+          style={{ ...typography.body, color: colors.blue, marginBottom: 18 }}
+        >
+          {visible ? "Hide password" : "Show password"}
         </Text>
+        {signup && (
+          <Text style={{ ...typography.small, marginBottom: 16 }}>
+            Choose a username with 4–30 letters, digits or underscores starting with a letter, or use a mobile
+            number. No SMS is sent. Save your password as recovery is unavailable.
+          </Text>
+        )}
+        <Button title={signup ? "Create account" : "Sign in"} loading={busy} onPress={submit} />
         <Button
-          title="I’m a service professional"
-          variant="ghost"
-          onPress={() => navigation.navigate("ProviderRegistration")}
+          title={signup ? "Already registered? Sign in" : "Create account"}
+          variant="secondary"
+          disabled={busy}
+          onPress={() => {
+            setSignup(!signup);
+            setError("");
+            setPassword("");
+            setVisible(false);
+          }}
           style={{ marginTop: 12 }}
         />
+        <Text style={{ ...typography.small, color: colors.textSecondary, marginTop: 22 }}>
+          Offering services? Sign in, then open Profile and choose Become a service provider.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20 },
-  phoneRow: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
-  country: {
-    minHeight: 52,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 28,
-  },
-  divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 24 },
-  line: { flex: 1, height: 1, backgroundColor: colors.border },
-});

@@ -1,21 +1,17 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function ProviderJobsScreen({ navigation, route }: any) {
-  const { jobs, updateJob } = useDemo();
-  const list = [
-    ...providerRequests,
-    { id: "initial", service: "Tap leak repair", customer: "Alex Fernando", preferred: "Today, 5:00 PM" },
-  ];
+  const { jobs, updateJob, providerRequests: list } = useSession();
   return (
     <SafeAreaView style={s.safe}>
       <ScreenHeader title="Job management" subtitle="Track accepted and active jobs" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+        {!list.some((r) => jobs[r.id] && jobs[r.id] !== "Rejected") && <Text>No accepted jobs yet.</Text>}
         {list
           .filter((r) => jobs[r.id] && jobs[r.id] !== "Rejected")
           .map((r) => (

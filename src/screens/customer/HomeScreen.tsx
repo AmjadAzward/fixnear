@@ -1,20 +1,20 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Badge, Button, Card, EmptyState, SectionTitle } from "../../components/ui";
-import { categories, providers } from "../../data/mockData";
+import { categories } from "../../data/mockData";
 import { colors, radius, typography } from "../../theme";
 
 export default function HomeScreen({ navigation }: any) {
-  const { area } = useDemo();
+  const { area, user, providers, run } = useSession();
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <View style={s.top}>
           <View>
-            <Text style={[typography.h1, { color: colors.navy }]}>Good morning, Alex</Text>
+            <Text style={[typography.h1, { color: colors.navy }]}>Welcome, {user?.name}</Text>
             <Pressable
               style={s.location}
               onPress={() => navigation.navigate("LocationSetup", { editing: true })}
@@ -41,7 +41,7 @@ export default function HomeScreen({ navigation }: any) {
           <View style={{ flex: 1 }}>
             <Text style={[typography.h2, { color: colors.navy }]}>Home repairs made simple.</Text>
             <Text style={[typography.small, { color: colors.textSecondary, marginTop: 6 }]}>
-              Compare trusted local professionals and book in minutes.
+              Compare local professionals and book in minutes.
             </Text>
             <Button
               title="Find a professional"
@@ -69,7 +69,16 @@ export default function HomeScreen({ navigation }: any) {
             </Pressable>
           ))}
         </View>
-        <SectionTitle title="Nearby professionals" />
+        <SectionTitle title="Available professionals" />
+        {!providers.length && (
+          <Card>
+            <Text>
+              No professionals are listed yet. To offer a service, open Profile and choose Become a service
+              provider.
+            </Text>
+            <Button title="Refresh listings" variant="ghost" onPress={() => run("read")} />
+          </Card>
+        )}
         {providers.map((p) => (
           <Card key={p.id} style={{ marginBottom: 12 }}>
             <View style={s.providerRow}>
@@ -82,10 +91,10 @@ export default function HomeScreen({ navigation }: any) {
                   {p.verified && <Ionicons name="checkmark-circle" size={16} color={colors.teal} />}
                 </View>
                 <Text style={[typography.small, { color: colors.textSecondary }]}>
-                  {p.specialty} · {p.distanceKm} km away
+                  {p.specialty} · {p.area}
                 </Text>
                 <Text style={[typography.small, { color: colors.text, marginTop: 6 }]}>
-                  ★ {p.rating} ({p.reviews}) · From LKR {p.startingPrice.toLocaleString()}
+                  From LKR {p.startingPrice.toLocaleString()}
                 </Text>
               </View>
               <Button

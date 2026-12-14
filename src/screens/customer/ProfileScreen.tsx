@@ -1,16 +1,15 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function ProfileScreen({ navigation, route }: any) {
-  const { resetSession } = useDemo();
+  const { resetSession, user, run } = useSession();
   return (
     <SafeAreaView style={s.safe}>
-      <ScreenHeader title="Profile" subtitle="Alex Fernando · +94 77 123 4567" />
+      <ScreenHeader title="Profile" subtitle={user!.name + " · " + user!.login} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
         <Button title="My bookings" onPress={() => navigation.navigate("Bookings")} />
         <Button
@@ -20,20 +19,14 @@ export default function ProfileScreen({ navigation, route }: any) {
           style={{ marginTop: 12 }}
         />
         <Button
-          title="Become a service provider"
+          title={user?.profile ? "Switch to provider" : "Become a service provider"}
           variant="secondary"
-          onPress={() => navigation.navigate("ProviderRegistration")}
+          onPress={() =>
+            user?.profile ? run("role", { role: "provider" }) : navigation.navigate("ProviderRegistration")
+          }
           style={{ marginTop: 8 }}
         />
-        <Button
-          title="Log out"
-          onPress={() => {
-            resetSession();
-            navigation.getParent().reset({ index: 0, routes: [{ name: "Auth" }] });
-          }}
-          variant="danger"
-          style={{ marginTop: 12 }}
-        />
+        <Button title="Log out" onPress={resetSession} variant="danger" style={{ marginTop: 12 }} />
       </ScrollView>
     </SafeAreaView>
   );

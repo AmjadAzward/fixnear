@@ -1,17 +1,18 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function BookingsScreen({ navigation, route }: any) {
-  const { bookings } = useDemo();
+  const { bookings, run } = useSession();
   return (
     <SafeAreaView style={s.safe}>
       <ScreenHeader title="My bookings" subtitle="Manage your service requests" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+        <Button title="Refresh bookings" variant="ghost" onPress={() => run("read")} />
+        {!bookings.length && <Text>No bookings yet.</Text>}
         {bookings.map((b) => (
           <Card key={b.id} style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

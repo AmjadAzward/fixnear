@@ -1,13 +1,12 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function ProviderProfileManagementScreen({ navigation, route }: any) {
-  const { profile, resetSession } = useDemo();
+  const { profile, resetSession, run } = useSession();
   return (
     <SafeAreaView style={s.safe}>
       <ScreenHeader title="Provider profile" subtitle="Manage your public professional profile" />
@@ -27,14 +26,11 @@ export default function ProviderProfileManagementScreen({ navigation, route }: a
           />
         </Card>
         <Button
-          title="Log out"
-          variant="danger"
-          onPress={() => {
-            resetSession();
-            navigation.getParent().reset({ index: 0, routes: [{ name: "Auth" }] });
-          }}
-          style={{ marginTop: 16 }}
+          title="Switch to customer"
+          onPress={() => run("role", { role: "customer" })}
+          style={{ marginTop: 12 }}
         />
+        <Button title="Log out" variant="danger" onPress={resetSession} style={{ marginTop: 16 }} />
       </ScrollView>
     </SafeAreaView>
   );

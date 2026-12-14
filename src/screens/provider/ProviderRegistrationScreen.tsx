@@ -1,4 +1,4 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,15 +6,15 @@ import { Button, Card, Input, ScreenHeader } from "../../components/ui";
 import { colors, typography } from "../../theme";
 
 export default function ProviderRegistrationScreen({ navigation }: any) {
-  const { profile, setProfile } = useDemo();
+  const { profile, run, busy, area } = useSession();
   const [name, setName] = useState(profile.name);
   const [category, setCategory] = useState(profile.category);
   const [years, setYears] = useState(profile.years);
   const [description, setDescription] = useState(profile.description);
-  function submit() {
-    setProfile({ name: name.trim(), category: category.trim(), years, description });
-    if (navigation.getState().routes.some((r: any) => r.name === "ProviderTabs")) navigation.goBack();
-    else navigation.replace("ProviderTabs");
+  const [price, setPrice] = useState(profile.price ? String(profile.price) : "");
+  async function submit() {
+    const result = await run("profile", { name, category, years, description, price });
+    if (result && profile.price) navigation.goBack();
   }
   return (
     <SafeAreaView style={s.safe}>
@@ -27,7 +27,7 @@ export default function ProviderRegistrationScreen({ navigation }: any) {
         <Input label="Full name" placeholder="Enter your full name" value={name} onChangeText={setName} />
         <Input
           label="Professional category"
-          placeholder="Plumber, electrician, cleaner..."
+          placeholder="Plumbing, Electrical, Cleaning..."
           value={category}
           onChangeText={setCategory}
         />
@@ -46,13 +46,26 @@ export default function ProviderRegistrationScreen({ navigation }: any) {
           multiline
           numberOfLines={4}
         />
+        <Input
+          label="Price per booking in LKR"
+          placeholder="2500"
+          keyboardType="number-pad"
+          value={price}
+          onChangeText={setPrice}
+        />
         <Card style={{ marginBottom: 20 }}>
-          <Text style={[typography.h3, { color: colors.text }]}>Demo profile</Text>
+          <Text style={[typography.h3, { color: colors.text }]}>Public listing</Text>
           <Text style={[typography.small, { color: colors.textSecondary, marginTop: 6 }]}>
-            Use sample details only. No identity documents or review are required.
+            Your profile, service price and area ({area}) will appear in search. Turn off availability to hide
+            your listing.
           </Text>
         </Card>
-        <Button title="Submit for review" disabled={!name.trim() || !category.trim()} onPress={submit} />
+        <Button
+          title={profile.price ? "Save changes" : "Publish profile"}
+          loading={busy}
+          disabled={!name.trim() || !category.trim()}
+          onPress={submit}
+        />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,13 +1,12 @@
-import { useDemo } from "../../data/session";
+import { useSession } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Badge, Button, Card, EmptyState, ScreenHeader, SectionTitle } from "../../components/ui";
-import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function BookingTrackingScreen({ navigation, route }: any) {
-  const { bookings, setBookings } = useDemo();
+  const { bookings, run } = useSession();
   const b = bookings.find((item) => item.id === route.params.id)!;
   return (
     <SafeAreaView style={s.safe}>
@@ -26,21 +25,15 @@ export default function BookingTrackingScreen({ navigation, route }: any) {
           <Button
             title="Chat"
             variant="secondary"
-            onPress={() =>
-              navigation.popTo("CustomerTabs", { screen: "Messages", params: { id: b.provider.id } })
-            }
+            onPress={() => navigation.popTo("CustomerTabs", { screen: "Messages", params: { id: b.id } })}
             style={{ marginTop: 16 }}
           />
         </Card>
-        {["Upcoming", "Requested"].includes(b.status) && (
+        {["Accepted", "Requested"].includes(b.status) && (
           <Button
             title="Cancel booking"
             variant="danger"
-            onPress={() =>
-              setBookings((prev) =>
-                prev.map((item) => (item.id === b.id ? { ...item, status: "Cancelled" } : item)),
-              )
-            }
+            onPress={() => run("status", { id: b.id, status: "Cancelled" })}
             style={{ marginTop: 20 }}
           />
         )}
