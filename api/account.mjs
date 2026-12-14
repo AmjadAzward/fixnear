@@ -239,7 +239,7 @@ export default async function handler(req, res) {
       );
     success();
   } catch (e) {
-    console.error("Account storage", e.name, e.code);
+    console.error("Account storage", e.constructor.name, e.code, e.message.replace(/vercel_blob_\S+/g, "[hidden]").slice(0,160), e.stack?.split("\n")[1]);
     fail("Could not save or load your account. Please retry.", 503);
   }
 }
