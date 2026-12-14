@@ -11,6 +11,11 @@
 
 </div>
 
+## Interface preview
+
+[![FixNear sign-in screen with a tropical home illustration and account creation link](assets/interface.png)](https://fixnear-ecru.vercel.app)
+
+
 ## Try both sides of a booking
 
 Create an account with a username or Sri Lankan mobile number and a password of at least 10 characters. Use **Sign in** on your next visit. The phone number is a login identifier. SMS verification, Google sign-in and password recovery are unavailable.
