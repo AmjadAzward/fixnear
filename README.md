@@ -22,10 +22,10 @@ Select **Skip** on the welcome screen, then choose a path.
 | Customer | Select **Continue with Google**, then **Confirm selected location**. | Browse services in Colombo, open a provider profile and follow the booking steps. |
 | Provider | Select **I’m a service professional**, then **Submit for review**. | Toggle availability, review requests and check the earnings dashboard. |
 
-Refresh the page to switch roles.
+Use **Profile → Log out** to reset the demo and switch roles.
 
 > [!NOTE]
-> The demo uses sample data. Sign-in, location selection and registration are simulated. No account is required. Bookings and messages stay in the demo, and changes reset on reload.
+> The demo uses sample data. Sign-in, location selection and registration are simulated. No account is required. Bookings and messages stay in the demo, and changes reset on logout or reload.
 
 ## Run locally
 

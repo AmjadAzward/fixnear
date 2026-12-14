@@ -1,3 +1,4 @@
+import { DemoSession } from "./src/data/session";
 import React from "react";
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
@@ -10,7 +11,9 @@ export default function App() {
     <SafeAreaProvider>
       <NavigationContainer theme={navigation}>
         <StatusBar style="dark" />
-        <RootNavigator />
+        <DemoSession>
+          <RootNavigator />
+        </DemoSession>
       </NavigationContainer>
     </SafeAreaProvider>
   );

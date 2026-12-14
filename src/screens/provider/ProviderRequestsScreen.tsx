@@ -1,3 +1,4 @@
+import { useDemo } from "../../data/session";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,7 +7,7 @@ import { providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function ProviderRequestsScreen({ navigation }: any) {
-  const [accepted, setAccepted] = useState<string[]>([]);
+  const { jobs, updateJob } = useDemo();
   return (
     <SafeAreaView style={s.safe}>
       <ScreenHeader title="Incoming requests" subtitle="Review and respond to customer requests" />
@@ -14,14 +15,36 @@ export default function ProviderRequestsScreen({ navigation }: any) {
         {providerRequests.map((r) => (
           <Card key={r.id} style={{ marginBottom: 12 }}>
             <Text style={[typography.h3, { color: colors.text }]}>{r.service}</Text>
-            <Badge label={r.quotationRequired ? "Quotation required" : "Fixed price"} tone={r.quotationRequired ? "warning" : "info"} style={{ marginTop: 8 }} />
-            <Text style={[typography.small, { color: colors.textSecondary, marginTop: 8 }]}>{r.customer} · {r.location}</Text>
-            <Text style={[typography.small, { color: colors.textSecondary, marginTop: 4 }]}>{r.preferred}</Text>
+            <Badge
+              label={r.quotationRequired ? "Quotation required" : "Fixed price"}
+              tone={r.quotationRequired ? "warning" : "info"}
+              style={{ marginTop: 8 }}
+            />
+            <Text style={[typography.small, { color: colors.textSecondary, marginTop: 8 }]}>
+              {r.customer} · {r.location}
+            </Text>
+            <Text style={[typography.small, { color: colors.textSecondary, marginTop: 4 }]}>
+              {r.preferred}
+            </Text>
             <Text style={[typography.body, { color: colors.text, marginTop: 10 }]}>{r.description}</Text>
-            {accepted.includes(r.id) ? <Button title="View in jobs" variant="secondary" onPress={() => navigation.navigate("Jobs")} style={{ marginTop: 14 }} /> : (
+            {jobs[r.id] === "Rejected" ? (
+              <Badge label="Rejected" tone="error" />
+            ) : jobs[r.id] ? (
+              <Button
+                title="View in jobs"
+                variant="secondary"
+                onPress={() => navigation.navigate("Jobs")}
+                style={{ marginTop: 14 }}
+              />
+            ) : (
               <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
-                <Button title="Accept" onPress={() => setAccepted([...accepted, r.id])} style={{ flex: 1 }} />
-                <Button title="Reject" variant="danger" style={{ flex: 1 }} />
+                <Button title="Accept" onPress={() => updateJob(r.id, "Accepted")} style={{ flex: 1 }} />
+                <Button
+                  title="Reject"
+                  onPress={() => updateJob(r.id, "Rejected")}
+                  variant="danger"
+                  style={{ flex: 1 }}
+                />
               </View>
             )}
           </Card>

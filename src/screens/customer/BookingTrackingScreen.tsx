@@ -1,3 +1,4 @@
+import { useDemo } from "../../data/session";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,25 +7,48 @@ import { providers, bookings, providerRequests } from "../../data/mockData";
 import { colors, typography } from "../../theme";
 
 export default function BookingTrackingScreen({ navigation, route }: any) {
+  const { bookings, setBookings } = useDemo();
+  const b = bookings.find((item) => item.id === route.params.id)!;
   return (
     <SafeAreaView style={s.safe}>
-      <ScreenHeader title="Track booking" subtitle="FX-10284 · Plumbing repair" onBack={() => navigation.goBack()} />
+      <ScreenHeader
+        title="Track booking"
+        subtitle={b.id + " · " + b.service}
+        onBack={() => navigation.popTo("CustomerTabs", { screen: "Bookings" })}
+      />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
         <Card>
-          <Text style={[typography.h3, { color: colors.text }]}>Nuwan Perera</Text>
-          <Badge label="On the way" tone="warning" style={{ marginTop: 8 }} />
-          <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
-            <Button title="Call" variant="secondary" icon="call" style={{ flex: 1 }} />
-            <Button title="Chat" variant="secondary" icon="chatbubble" style={{ flex: 1 }} />
-          </View>
+          <Text style={[typography.h3, { color: colors.text }]}>{b.provider.name}</Text>
+          <Badge label={b.status} tone="info" style={{ marginTop: 8 }} />
+          <Text style={typography.body}>
+            {[b.date, b.address, b.problem, "LKR " + b.price.toLocaleString()].filter(Boolean).join("\n")}
+          </Text>
+          <Button
+            title="Chat"
+            variant="secondary"
+            onPress={() =>
+              navigation.popTo("CustomerTabs", { screen: "Messages", params: { id: b.provider.id } })
+            }
+            style={{ marginTop: 16 }}
+          />
         </Card>
-        <View style={{ height: 16 }} />
-        <Card>
-          {["Booking requested","Provider accepted","Provider on the way","Provider arrived","Service in progress","Service completed"].map((label, i) => (
-            <Text key={label} style={[typography.body, { color: i < 3 ? colors.text : colors.textSecondary, marginBottom: 14 }]}>{i < 3 ? "●" : "○"}  {label}</Text>
-          ))}
-        </Card>
-        <Button title="Cancel booking" variant="danger" onPress={() => navigation.goBack()} style={{ marginTop: 20 }} />
+        {["Upcoming", "Requested"].includes(b.status) && (
+          <Button
+            title="Cancel booking"
+            variant="danger"
+            onPress={() =>
+              setBookings((prev) =>
+                prev.map((item) => (item.id === b.id ? { ...item, status: "Cancelled" } : item)),
+              )
+            }
+            style={{ marginTop: 20 }}
+          />
+        )}
+        <Button
+          title="My bookings"
+          onPress={() => navigation.popTo("CustomerTabs", { screen: "Bookings" })}
+          style={{ marginTop: 12 }}
+        />
       </ScrollView>
     </SafeAreaView>
   );
