@@ -1,13 +1,12 @@
 import MessagesScreen from "../screens/customer/MessagesScreen";
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Ionicons } from "@expo/vector-icons";
+import { useTabOptions } from "./tabOptions";
 import ProviderDashboardScreen from "../screens/provider/ProviderDashboardScreen";
 import ProviderRequestsScreen from "../screens/provider/ProviderRequestsScreen";
 import ProviderJobsScreen from "../screens/provider/ProviderJobsScreen";
 import ProviderEarningsScreen from "../screens/provider/ProviderEarningsScreen";
 import ProviderProfileManagementScreen from "../screens/provider/ProviderProfileManagementScreen";
-import { colors } from "../theme";
 
 const Tab = createBottomTabNavigator();
 const icons: any = {
@@ -20,15 +19,9 @@ const icons: any = {
 };
 
 export default function ProviderTabs() {
+  const options = useTabOptions(icons);
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.teal,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarIcon: ({ color, size }) => <Ionicons name={icons[route.name]} size={size} color={color} />,
-      })}
-    >
+    <Tab.Navigator screenOptions={options}>
       <Tab.Screen name="Dashboard" component={ProviderDashboardScreen} />
       <Tab.Screen name="Requests" component={ProviderRequestsScreen} />
       <Tab.Screen name="Jobs" component={ProviderJobsScreen} />

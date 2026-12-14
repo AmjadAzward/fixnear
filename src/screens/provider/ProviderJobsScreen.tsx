@@ -11,7 +11,15 @@ export default function ProviderJobsScreen({ navigation, route }: any) {
     <SafeAreaView style={s.safe}>
       <ScreenHeader title="Job management" subtitle="Track accepted and active jobs" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
-        {!list.some((r) => jobs[r.id] && jobs[r.id] !== "Rejected") && <Text>No accepted jobs yet.</Text>}
+        {!list.some((r) => jobs[r.id] && jobs[r.id] !== "Rejected") && (
+          <Card>
+            <EmptyState
+              icon="briefcase-outline"
+              title="No accepted jobs yet"
+              message="Accept a request to start managing your visits here."
+            />
+          </Card>
+        )}
         {list
           .filter((r) => jobs[r.id] && jobs[r.id] !== "Rejected")
           .map((r) => (

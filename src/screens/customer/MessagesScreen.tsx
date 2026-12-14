@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Card, Input, ScreenHeader } from "../../components/ui";
+import { Button, Card, EmptyState, Input, ScreenHeader } from "../../components/ui";
 import { useSession } from "../../data/session";
 import { colors, typography } from "../../theme";
 export default function MessagesScreen({ route, navigation }: any) {
@@ -20,14 +20,34 @@ export default function MessagesScreen({ route, navigation }: any) {
       <ScreenHeader title="Messages" subtitle="Conversations by booking" />
       <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
         <Button title="Refresh messages" variant="ghost" onPress={() => run("read")} />
-        {!threads.length && <Text>Conversations appear when a booking is requested.</Text>}
+        {!threads.length && (
+          <Card>
+            <EmptyState
+              icon="chatbubbles-outline"
+              title="No conversations yet"
+              message="Each booking opens a chat between the customer and the provider."
+            />
+          </Card>
+        )}
         {thread ? (
           <Card>
             <Text style={typography.h3}>
               {partner(thread)} · {thread.service}
             </Text>
             {thread.messages.map((m, i) => (
-              <Text key={i} style={{ ...typography.body, marginVertical: 6 }}>
+              <Text
+                key={i}
+                style={{
+                  ...typography.body,
+                  marginVertical: 6,
+                  padding: 12,
+                  borderRadius: 14,
+                  maxWidth: "85%",
+                  alignSelf: m.sender === user!.id ? "flex-end" : "flex-start",
+                  backgroundColor: m.sender === user!.id ? colors.blueSoft : colors.background,
+                  color: colors.navy,
+                }}
+              >
                 {m.sender === user!.id ? "You" : partner(thread)} · {m.text}
               </Text>
             ))}

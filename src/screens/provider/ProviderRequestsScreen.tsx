@@ -2,7 +2,7 @@ import { useSession } from "../../data/session";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Badge, Button, Card, ScreenHeader } from "../../components/ui";
+import { Badge, Button, Card, EmptyState, ScreenHeader } from "../../components/ui";
 import { colors, typography } from "../../theme";
 
 export default function ProviderRequestsScreen({ navigation }: any) {
@@ -12,7 +12,15 @@ export default function ProviderRequestsScreen({ navigation }: any) {
       <ScreenHeader title="Incoming requests" subtitle="Review and respond to customer requests" />
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <Button title="Refresh requests" variant="ghost" onPress={() => run("read")} />
-        {!providerRequests.length && <Text>No requests yet.</Text>}
+        {!providerRequests.length && (
+          <Card>
+            <EmptyState
+              icon="notifications-outline"
+              title="No requests yet"
+              message="Keep availability on so customers can find your listing."
+            />
+          </Card>
+        )}
         {providerRequests.map((r) => (
           <Card key={r.id} style={{ marginBottom: 12 }}>
             <Text style={[typography.h3, { color: colors.text }]}>{r.service}</Text>

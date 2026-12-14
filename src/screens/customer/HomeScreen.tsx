@@ -1,6 +1,6 @@
 import { useSession } from "../../data/session";
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, useWindowDimensions, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Badge, Button, Card, EmptyState, SectionTitle } from "../../components/ui";
@@ -8,12 +8,26 @@ import { categories } from "../../data/mockData";
 import { colors, radius, typography } from "../../theme";
 
 export default function HomeScreen({ navigation }: any) {
+  const { width } = useWindowDimensions();
+  const columns = width >= 850 ? 5 : width >= 560 ? 4 : width >= 380 ? 3 : 2;
+  const tones = [
+    ["#ddecff", "#2161a5"],
+    ["#fff0d2", "#a85706"],
+    ["#dff4fa", "#147388"],
+    ["#e6e4ff", "#604bb0"],
+    ["#fce4e0", "#b44937"],
+    ["#f9ead8", "#8a5b22"],
+    ["#e0f3eb", "#08725c"],
+    ["#e2f3d6", "#437329"],
+    ["#f9e7f0", "#ac446c"],
+    ["#e6eaf6", "#485b91"],
+  ];
   const { area, user, providers, run } = useSession();
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <View style={s.top}>
-          <View>
+          <View style={{ flex: 1, paddingRight: 8 }}>
             <Text style={[typography.h1, { color: colors.navy }]}>Welcome, {user?.name}</Text>
             <Pressable
               style={s.location}
@@ -25,9 +39,12 @@ export default function HomeScreen({ navigation }: any) {
               </Text>
             </Pressable>
           </View>
-          <Pressable style={s.bell} onPress={() => navigation.navigate("Messages")}>
+          <Pressable
+            accessibilityLabel="Open messages"
+            style={s.bell}
+            onPress={() => navigation.navigate("Messages")}
+          >
             <Ionicons name="chatbubbles" size={22} color={colors.navy} />
-            <View style={s.dot} />
           </Pressable>
         </View>
         <Pressable style={s.search} onPress={() => navigation.navigate("Explore", { query: "" })}>
@@ -37,32 +54,53 @@ export default function HomeScreen({ navigation }: any) {
           </Text>
           <Ionicons name="options" size={20} color={colors.blue} />
         </Pressable>
-        <Card style={s.promo}>
-          <View style={{ flex: 1 }}>
-            <Text style={[typography.h2, { color: colors.navy }]}>Home repairs made simple.</Text>
-            <Text style={[typography.small, { color: colors.textSecondary, marginTop: 6 }]}>
-              Compare local professionals and book in minutes.
+        <View style={[s.promo, { padding: width < 380 ? 16 : 24 }]}>
+          <View style={{ flex: 1, zIndex: 1 }}>
+            <Text style={{ fontFamily: "JakartaExtra", color: "#a0f0cb", letterSpacing: 1.6, fontSize: 10 }}>
+              FIXNEAR
             </Text>
-            <Button
-              title="Find a professional"
+            <Text
+              style={{
+                fontFamily: "JakartaExtra",
+                color: "white",
+                letterSpacing: -0.7,
+                fontSize: width < 370 ? 18 : width < 500 ? 20 : 30,
+                marginVertical: 10,
+              }}
+            >
+              Home services,{"\n"}close to you.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
               onPress={() => navigation.navigate("Explore", { query: "" })}
-              style={{ marginTop: 16, alignSelf: "flex-start" }}
-            />
+              style={{ flexDirection: "row", gap: 6, alignItems: "center", minHeight: 42 }}
+            >
+              <Text style={{ ...typography.label, color: "#a0f0cb" }}>
+                {width < 400 ? "Explore" : "Find a professional"}
+              </Text>
+              <Ionicons name="arrow-forward" size={15} color="#a0f0cb" />
+            </Pressable>
           </View>
-          <Text style={{ fontSize: 46 }}>🏠</Text>
-        </Card>
+          <Image
+            source={require("../../../assets/home.webp")}
+            resizeMode="contain"
+            style={{ width: "41%", maxWidth: 300, height: width < 500 ? 116 : 190 }}
+          />
+        </View>
         <Pressable onPress={() => navigation.navigate("Explore", { query: "" })}>
           <SectionTitle title="Services" action="See all" />
         </Pressable>
         <View style={s.categoryGrid}>
-          {categories.slice(0, 8).map((c) => (
+          {categories.map((c, i) => (
             <Pressable
               key={c.id}
               accessibilityRole="button"
-              style={s.category}
+              style={[s.category, { width: `${(100 - 1.7 * (columns - 1)) / columns - 0.05}%` }]}
               onPress={() => navigation.navigate("Explore", { query: c.name })}
             >
-              <Ionicons name={c.icon as any} size={22} color={colors.blue} />
+              <View style={{ backgroundColor: tones[i][0], borderRadius: 15, padding: 11 }}>
+                <Ionicons name={c.icon as any} size={22} color={tones[i][1]} />
+              </View>
               <Text style={[typography.small, { color: colors.text, marginTop: 8, textAlign: "center" }]}>
                 {c.name}
               </Text>
@@ -72,11 +110,14 @@ export default function HomeScreen({ navigation }: any) {
         <SectionTitle title="Available professionals" />
         {!providers.length && (
           <Card>
-            <Text>
-              No professionals are listed yet. To offer a service, open Profile and choose Become a service
-              provider.
-            </Text>
-            <Button title="Refresh listings" variant="ghost" onPress={() => run("read")} />
+            <EmptyState
+              icon="people-outline"
+              title="No listings yet"
+              message="When professionals publish their services, you’ll find them here."
+              action={
+                <Button title="Refresh listings" icon="refresh" variant="ghost" onPress={() => run("read")} />
+              }
+            />
           </Card>
         )}
         {providers.map((p) => (
@@ -126,15 +167,6 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dot: {
-    position: "absolute",
-    top: 12,
-    right: 13,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.error,
-  },
   search: {
     minHeight: 54,
     borderRadius: radius.md,
@@ -146,11 +178,17 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 20,
   },
-  promo: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 26 },
-  categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 28 },
+  promo: {
+    backgroundColor: "#093f39",
+    borderRadius: 22,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 26,
+  },
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: "1.7%", rowGap: 10, marginBottom: 28 },
   category: {
-    width: "23%",
-    minHeight: 84,
+    minHeight: 106,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderWidth: 1,

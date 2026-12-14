@@ -12,7 +12,22 @@ export default function BookingsScreen({ navigation, route }: any) {
       <ScreenHeader title="My bookings" subtitle="Manage your service requests" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
         <Button title="Refresh bookings" variant="ghost" onPress={() => run("read")} />
-        {!bookings.length && <Text>No bookings yet.</Text>}
+        {!bookings.length && (
+          <Card>
+            <EmptyState
+              icon="calendar-outline"
+              title="No bookings yet"
+              message="Your upcoming visits and past jobs will appear here."
+              action={
+                <Button
+                  title="Explore services"
+                  variant="ghost"
+                  onPress={() => navigation.navigate("Explore", { query: "" })}
+                />
+              }
+            />
+          </Card>
+        )}
         {bookings.map((b) => (
           <Card key={b.id} style={{ marginBottom: 12 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

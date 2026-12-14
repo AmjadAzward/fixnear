@@ -19,13 +19,23 @@ export default function ExploreScreen({ navigation, route }: any) {
       <ScreenHeader title="Explore services" subtitle="Find and compare professionals near you" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
         <Input
+          icon="search-outline"
           label="Search services or professionals"
           placeholder="Try plumbing"
           value={query}
           onChangeText={(query: string) => navigation.setParams({ query })}
         />
         {!providers.length ? (
-          <Button title="No listings yet · Refresh" onPress={() => run("read")} />
+          <Card>
+            <EmptyState
+              icon="search"
+              title="No listings yet"
+              message="Check again when more professionals have joined."
+              action={
+                <Button title="Refresh listings" variant="ghost" icon="refresh" onPress={() => run("read")} />
+              }
+            />
+          </Card>
         ) : (
           !matches.length && (
             <Button
@@ -40,7 +50,7 @@ export default function ExploreScreen({ navigation, route }: any) {
             <Text style={[typography.small, { color: colors.textSecondary, marginTop: 4 }]}>
               {item.title} · {item.area}
             </Text>
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
               <Badge label={"LKR " + item.startingPrice} tone="warning" />
               <Badge
                 label={item.availableToday ? "Available today" : "Unavailable today"}
