@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="260" viewBox="0 0 1080 260">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".4">
+      <stop stop-color="#102746"/><stop offset=".65" stop-color="#194fa9"/><stop offset="1" stop-color="#098f8c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="260" rx="24" fill="url(#sky)"/>
+  <g fill="none" stroke="#b0fff1" stroke-opacity=".22" stroke-width="2">
+    <circle cx="886" cy="130" r="105"/><circle cx="886" cy="130" r="146"/><circle cx="886" cy="130" r="188"/>
+    <path d="M630 260L790 100 950 260M710 0l260 260M990 0L730 260M1080 20L840 260"/>
+  </g>
+  <path fill="#63efd3" d="M886 218Q816 147 816 107a70 70 0 1 1 140 0q0 40-70 111"/>
+  <path fill="#123665" d="M843 106l43-38 43 38h-10v36h-23v-25h-20v25h-23v-36z"/>
+  <g font-family="Arial, sans-serif" fill="white">
+    <text x="65" y="66" fill="#84f6df" font-size="17" font-weight="bold" letter-spacing="4">SRI LANKA</text>
+    <text x="60" y="151" font-size="82" font-weight="bold" letter-spacing="-3">Fix<tspan fill="#63efd3">Near</tspan></text>
+    <text x="65" y="202" font-size="25">Find and book home services nearby</text>
+  </g>
+</svg>

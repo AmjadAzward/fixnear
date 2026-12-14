@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "FixNear",
+    "slug": "fixnear",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#142D4E",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.fixnear.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FixNear uses your location to show nearby service professionals."
+        }
+      ]
+    ]
+  }
+}
