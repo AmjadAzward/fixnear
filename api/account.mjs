@@ -1,4 +1,4 @@
-import { get, put } from "@vercel/blob";
+import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
 import { randomBytes, randomUUID, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { readFile, writeFile } from "node:fs/promises";
@@ -17,7 +17,10 @@ async function load() {
         }),
     };
   const file = await get(key, { access: "private", useCache: false });
-  return file ? { data: await new Response(file.stream).json(), etag: file.blob.etag } : { data: empty() };
+  // Compressed reads prefix the same object version with W/. Blob conditional writes require the original tag.
+  return file
+    ? { data: await new Response(file.stream).json(), etag: file.blob.etag.replace(/^W\//, "") }
+    : { data: empty() };
 }
 async function save({ data, etag }) {
   if (local) return writeFile(".fixnear.json", JSON.stringify(data), { mode: 0o600 });
@@ -52,7 +55,10 @@ function view(db, user) {
   const bookings = db.bookings.filter((b) => b.owner === id || b.provider.id === id);
   return { id, name, login, area, profile, available, role, providers, bookings };
 }
-export default async function handler(req, res) {
+export default function account(req, res) {
+  return handler(req, res, 0);
+}
+async function handler(req, res, retry) {
   res.setHeader("Cache-Control", "private, no-store");
   const reply = (status, body) => {
     res.writeHead(status, { "Content-Type": "application/json" });
@@ -239,7 +245,8 @@ export default async function handler(req, res) {
       );
     success();
   } catch (e) {
-    console.error("Account storage", e.constructor.name, e.code, e.message.replace(/vercel_blob_\S+/g, "[hidden]").slice(0,160), e.stack?.split("\n")[1]);
+    if (e instanceof BlobPreconditionFailedError && retry < 2) return handler(req, res, retry + 1);
+    console.error("Account storage", e.constructor.name, e.code);
     fail("Could not save or load your account. Please retry.", 503);
   }
 }
